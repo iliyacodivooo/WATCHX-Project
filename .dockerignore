@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+raw/
+anti_cheating.log
+web/backend/perio_exam.db*
+web/backend/uploads/*.jpg
+web/backend/uploads/*.png
+web/backend/uploads/*.webp
+web/backend/uploads/*.gif

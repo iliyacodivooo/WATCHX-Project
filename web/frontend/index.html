@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سامانه آزمون هوشمند و نظارت بالینی | بخش پریودانتیکس</title>
+  <link rel="stylesheet" href="/css/style.css?v=20261204_3">
+  <!-- Google Fonts: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- MediaPipe CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">سامانه جامع آزمون‌های بالینی دندانپزشکی</div>
+        <div class="brand-subtitle">بخش پریودانتیکس — پایشگر هوشمند تقلب و احراز هویت برخط</div>
+      </div>
+    </div>
+
+    <!-- Authenticated User Bar -->
+    <div class="user-profile" id="user-nav-profile" style="display: none;">
+      <span class="role-badge" id="nav-user-role">نقش</span>
+      <div style="display: flex; flex-direction: column; line-height: 1.25;">
+        <span id="nav-user-name" style="font-weight: 700; font-size: 0.88rem;">کاربر</span>
+        <span id="nav-user-code" style="font-size: 0.72rem; color: #cbd5e1;"></span>
+      </div>
+      <button class="btn btn-outline" onclick="logout()" style="padding: 5px 14px; font-size: 0.78rem;">خروج از حساب</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: UNIFIED GATEWAY & AUTO-ROUTED AUTH -->
+    <!-- ========================================== -->
+    <div id="view-auth" class="portal-gateway">
+      <div class="auth-split-layout">
+
+        <!-- Right Column (RTL): Institutional Showcase & Auto-Routing Overview -->
+        <section class="auth-showcase-panel">
+          <div class="showcase-kicker">
+            <span class="trust-dot"></span>
+            <span>پلتفرم آزمون آنلاین دانشکده دندانپزشکی</span>
+          </div>
+          <h1 class="showcase-title">ورود یکپارچه به سامانه آزمون و پایش بالینی</h1>
+          <p class="showcase-desc">
+            تنها از همین درگاه واحد با شناسه و رمز عبور شخصی خود وارد شوید؛ سامانه به‌صورت خودکار نوع حساب شما را تشخیص داده و شما را به بخش اختصاصی خودتان هدایت می‌کند.
+          </p>
+
+          <!-- Informational Role Routing Summary -->
+          <div class="portal-cards-stack">
+            <div class="portal-info-item">
+              <div class="portal-card-main">
+                <div class="portal-card-icon-wrap">🎓</div>
+                <div>
+                  <div class="portal-card-title">دانشجویان</div>
+                  <div class="portal-card-desc">هدایت خودکار به آزمون‌های فعال، کالیبراسیون وب‌کم و کارنامه شخصی</div>
+                </div>
+              </div>
+              <span class="portal-role-tag">داشبورد دانشجو</span>
+            </div>
+
+            <div class="portal-info-item">
+              <div class="portal-card-main">
+                <div class="portal-card-icon-wrap">🩺</div>
+                <div>
+                  <div class="portal-card-title">اساتید و هیئت علمی</div>
+                  <div class="portal-card-desc">هدایت خودکار به استودیوی طراحی آزمون، دروس و دیوار نظارت زنده</div>
+                </div>
+              </div>
+              <span class="portal-role-tag">پنل استاد</span>
+            </div>
+
+            <div class="portal-info-item">
+              <div class="portal-card-main">
+                <div class="portal-card-icon-wrap">🛡️</div>
+                <div>
+                  <div class="portal-card-title">مدیریت ارشد سامانه</div>
+                  <div class="portal-card-desc">هدایت خودکار به بخش تأیید اساتید، مدیریت کاربران و پایش کل دانشکده</div>
+                </div>
+              </div>
+              <span class="portal-role-tag">پنل مدیریت</span>
+            </div>
+          </div>
+
+          <div class="showcase-trust-row">
+            <div class="trust-item"><span class="trust-dot"></span><span>تشخیص خودکار نقش</span></div>
+            <div class="trust-item"><span class="trust-dot"></span><span>پایش بلادرنگ AI</span></div>
+            <div class="trust-item"><span class="trust-dot"></span><span>ثبت خودکار شواهد</span></div>
+          </div>
+        </section>
+
+        <!-- Left Column (RTL): Unified Login / Registration Card -->
+        <section class="card auth-portal-card">
+          <div id="auth-portal-banner" class="auth-portal-banner banner-unified">
+            <div>
+              <h2 id="auth-portal-title" style="font-size: 1.15rem; font-weight: 800; margin: 0;">ورود و ثبت‌نام یکپارچه</h2>
+              <p id="auth-portal-subtitle" style="font-size: 0.8rem; margin: 3px 0 0 0;">با اطلاعات شخصی خود وارد شوید تا به پرتال مربوطه هدایت شوید</p>
+            </div>
+            <span id="auth-portal-badge" style="padding: 4px 12px; border-radius: 99px; font-size: 0.74rem; font-weight: 800;">درگاه واحد</span>
+          </div>
+
+          <div class="auth-portal-body">
+          <!-- Login vs Register Tabs -->
+          <div id="auth-mode-tabs" class="auth-mode-tabs">
+            <button type="button" id="tab-btn-login" class="auth-mode-tab active" onclick="setAuthMode('login')">🔑 ورود به سامانه</button>
+            <button type="button" id="tab-btn-register" class="auth-mode-tab" onclick="setAuthMode('register')">📝 ثبت‌نام کاربر جدید</button>
+          </div>
+
+          <div id="login-alert" class="proctor-status-alert" style="display: none; background: var(--danger-bg); color: var(--danger); margin-bottom: 16px;"></div>
+          <div id="auth-success-alert" class="proctor-status-alert" style="display: none; background: var(--safe-bg); color: #065f46; margin-bottom: 16px;"></div>
+
+          <!-- Unified Login Form -->
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label" id="login-identifier-label">کد ملی، شماره دانشجویی، کد استادی یا ایمیل:</label>
+              <input type="text" id="login-national-id" class="form-control" placeholder="شناسه کاربری شخصی خود را وارد کنید" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">رمز عبور شخصی:</label>
+              <div class="password-input-wrap">
+                <input type="password" id="login-password" class="form-control" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" required>
+                <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('login-password', this)" title="نمایش/مخفی کردن رمز">👁️</button>
+              </div>
+            </div>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 8px; padding: 11px;">
+              ورود به سامانه
+            </button>
+          </form>
+
+          <!-- Registration Form (Student or Professor) -->
+          <form id="register-form" onsubmit="handleRegister(event)" style="display: none;">
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label class="form-label">نوع حساب کاربری:</label>
+              <select id="reg-role-select" class="form-control" onchange="onRegisterRoleChange()">
+                <option value="STUDENT">دانشجو</option>
+                <option value="PROFESSOR">استاد / عضو هیئت علمی</option>
+              </select>
+            </div>
+            <div class="grid-2" style="gap: 12px;">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label">نام و نام خانوادگی:</label>
+                <input type="text" id="reg-full-name" class="form-control" placeholder="مثال: مریم احمدی" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label">کد ملی (۱۰ رقم):</label>
+                <input type="text" id="reg-national-id" class="form-control" placeholder="مثال: 0012345678" required>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap: 12px;">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" id="reg-code-label">شماره دانشجویی:</label>
+                <input type="text" id="reg-role-code" class="form-control" placeholder="مثال: 4021122334" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label">شماره تلفن همراه:</label>
+                <input type="text" id="reg-phone" class="form-control" placeholder="مثال: 09123456789" required>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label class="form-label">ایمیل شخصی یا دانشگاهی:</label>
+              <input type="email" id="reg-email" class="form-control" placeholder="name@dental.ac.ir" required>
+            </div>
+
+            <div class="grid-2" style="gap: 12px;">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label">بخش / دانشکده:</label>
+                <input type="text" id="reg-department" class="form-control" value="بخش پریودانتیکس" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label class="form-label" id="reg-rank-label">مقطع / ورودی تحصیلی:</label>
+                <input type="text" id="reg-academic-rank" class="form-control" placeholder="مثال: دکتری عمومی - ورودی ۱۴۰۱">
+              </div>
+            </div>
+
+            <div id="reg-invite-group" class="form-group" style="display: none; margin-bottom: 10px; background: #f8fafc; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px dashed var(--border);">
+              <label class="form-label">کد مجوز هیئت علمی (در صورت دریافت از دانشکده):</label>
+              <input type="text" id="reg-invite-code" class="form-control" placeholder="اختیاری — در صورت نداشتن کد، پس از تأیید مدیر فعال می‌شود">
+            </div>
+
+            <div class="grid-2" style="gap: 12px;">
+              <div class="form-group" style="margin-bottom: 12px;">
+                <label class="form-label">رمز عبور (حداقل ۶ کاراکتر):</label>
+                <input type="password" id="reg-password" class="form-control" minlength="6" required>
+              </div>
+              <div class="form-group" style="margin-bottom: 12px;">
+                <label class="form-label">تکرار رمز عبور:</label>
+                <input type="password" id="reg-password-confirm" class="form-control" minlength="6" required>
+              </div>
+            </div>
+
+            <button type="submit" id="reg-submit-btn" class="btn btn-primary" style="width: 100%; padding: 11px;">
+              ثبت‌نام و ورود به پرتال دانشجو
+            </button>
+          </form>
+        </div>
+        </section>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: STUDENT PORTAL                     -->
+    <!-- ========================================== -->
+    <div id="view-student" style="display: none;">
+      <div class="portal-shell">
+        <aside class="portal-sidebar">
+          <div class="sidebar-user-card">
+            <div class="sidebar-identity-row">
+              <div class="user-avatar-circle" id="stu-avatar">د</div>
+              <div>
+                <div class="sidebar-user-name" id="stu-sidebar-name">نام دانشجو</div>
+                <span class="role-badge role-STUDENT" style="margin-top: 3px;">پرتال دانشجو</span>
+              </div>
+            </div>
+            <div class="sidebar-user-meta">
+              <div>شماره دانشجویی: <strong id="stu-sidebar-code">--</strong></div>
+              <div>کد ملی: <strong id="stu-sidebar-nid">--</strong></div>
+              <div>بخش: <strong id="stu-sidebar-dept">--</strong></div>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <button type="button" class="sidebar-nav-btn active" id="stu-nav-exams" onclick="showStudentTab('exams')">
+              <span>📝 آزمون‌های فعال و پیش‌رو</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="stu-nav-history" onclick="showStudentTab('history')">
+              <span>📊 سوابق و کارنامه من</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="stu-nav-profile" onclick="showStudentTab('profile')">
+              <span>👤 پروفایل شخصی و رمز عبور</span>
+            </button>
+          </nav>
+        </aside>
+
+        <div class="portal-content">
+          <!-- Student Tab 1: Active Exams -->
+          <div id="student-tab-exams" class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">آزمون‌های فعال و آماده شرکت</h2>
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">آزمون‌هایی که هنوز به اتمام نرسانده‌اید در این بخش نمایش داده می‌شوند.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="showStudentTab('history')" style="font-size: 0.82rem;">مشاهده کارنامه‌ها</button>
+            </div>
+            <div id="student-exams-list" class="grid-2">
+              <!-- Dynamically loaded -->
+            </div>
+          </div>
+
+          <!-- Student Tab 2: Exam History & Grades -->
+          <div id="student-tab-history" class="card" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">سوابق آزمون‌ها و کارنامه شخصی</h2>
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">گزارش نمرات کسب‌شده و وضعیت پایش هوشمند هر آزمون</p>
+              </div>
+            </div>
+            <div id="student-history-summary" class="grid-3" style="margin-bottom: 18px;"></div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>عنوان آزمون</th>
+                    <th>درس / استاد</th>
+                    <th>وضعیت</th>
+                    <th>نمره</th>
+                    <th>تخلفات / ریسک</th>
+                    <th>تاریخ شرکت</th>
+                  </tr>
+                </thead>
+                <tbody id="student-history-tbody">
+                  <!-- Dynamically loaded -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Student Tab 3: Personal Profile & Password -->
+          <div id="student-tab-profile" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">اطلاعات شخصی دانشجو</h3>
+                </div>
+                <form id="stu-profile-form" onsubmit="handleProfileSave(event, 'stu')">
+                  <div class="form-group">
+                    <label class="form-label">نام و نام خانوادگی:</label>
+                    <input type="text" id="stu-prof-fullname" class="form-control" required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد ملی:</label>
+                      <input type="text" id="stu-prof-nid" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">شماره دانشجویی:</label>
+                      <input type="text" id="stu-prof-code" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">ایمیل:</label>
+                    <input type="email" id="stu-prof-email" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">شماره تماس:</label>
+                    <input type="text" id="stu-prof-phone" class="form-control">
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">بخش:</label>
+                      <input type="text" id="stu-prof-dept" class="form-control">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">مقطع / ورودی:</label>
+                      <input type="text" id="stu-prof-rank" class="form-control">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ذخیره تغییرات پروفایل</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تغییر رمز عبور شخصی</h3>
+                </div>
+                <form id="stu-password-form" onsubmit="handleChangePassword(event, 'stu')">
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور فعلی:</label>
+                    <input type="password" id="stu-pass-current" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور جدید (حداقل ۶ کاراکتر):</label>
+                    <input type="password" id="stu-pass-new" class="form-control" minlength="6" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">تکرار رمز عبور جدید:</label>
+                    <input type="password" id="stu-pass-confirm" class="form-control" minlength="6" required>
+                  </div>
+                  <button type="submit" class="btn btn-secondary" style="width: 100%;">به‌روزرسانی رمز عبور</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: PRE-FLIGHT DEVICE & CALIBRATION    -->
+    <!-- ========================================== -->
+    <div id="modal-calibration" class="modal-overlay" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--navy);">بررسی دستگاه و کالیبراسیون هوش مصنوعی</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">قبل از ورود به اتاق آزمون، چهره خود را در کادر تنظیم نمایید.</p>
+        </div>
+
+        <div id="device-guard-notice" class="device-guard-warning">
+          <strong>⚠️ خطای عدم تطابق دستگاه:</strong><br>
+          طبق آیین‌نامه شورای آموزش دندانپزشکی، آزمون‌های نظارت‌شده فقط از طریق رایانه یا لپ‌تاپ با وب‌کم استاندارد قابل انجام هستند. دسترسی با گوشی هوشمند یا تبلت مسدود است.
+        </div>
+
+        <div id="calibration-active-content">
+          <div class="camera-preview-container" style="max-height: 280px; margin-bottom: 16px;">
+            <video id="preflight-video" class="camera-preview-video" playsinline></video>
+            <div class="camera-guide-overlay">
+              <div class="camera-oval-guide"></div>
+            </div>
+          </div>
+
+          <div id="calibration-timer-box" style="text-align: center; margin-bottom: 16px;">
+            <p id="calibration-status-text" style="font-weight: 700; color: var(--primary); font-size: 1.05rem;">
+              در حال آماده‌سازی وب‌کم...
+            </p>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
+              لطفاً سر خود را ثابت نگه داشته و مستقیماً به دوربین نگاه کنید (۴ ثانیه).
+            </p>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="btn btn-secondary" onclick="closeCalibrationModal()">انصراف</button>
+            <button id="btn-confirm-exam-start" class="btn btn-primary" disabled onclick="enterExamRoom()">
+              شروع و ورود به آزمون (تمام‌صفحه)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: STUDENT EXAM ROOM (ACTIVE EXAM)    -->
+    <!-- ========================================== -->
+    <div id="view-exam-room" style="display: none;">
+      <div class="exam-fullscreen-banner">
+        <div>
+          <span style="font-weight: 700; font-size: 1.1rem;" id="active-exam-title">آزمون پریودانتیکس</span>
+          <span style="font-size: 0.85rem; margin-right: 15px; color: #cbd5e1;">🔒 حالت آزمون امن و مانیتورینگ هوش مصنوعی فعال است</span>
+        </div>
+        <div class="timer-badge" id="exam-timer-display">20:00</div>
+      </div>
+
+      <div class="exam-layout">
+        <div id="exam-questions-container"></div>
+
+        <div>
+          <div class="camera-pip-card">
+            <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--navy);">مانیتور زنده دوربین شما</h4>
+            <div class="camera-preview-container" style="height: 180px;">
+              <video id="exam-pip-video" class="camera-preview-video" playsinline></video>
+              <canvas id="exam-pip-canvas" style="display: none;"></canvas>
+            </div>
+
+            <div id="proctor-live-badge" class="proctor-status-alert" style="background: var(--safe-bg); color: #065f46;">
+              وضعیت: ایمن (تخلفی ثبت نشده)
+            </div>
+
+            <div style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);">
+              <div class="telemetry-row">
+                <span>زاویه سر (Yaw/Pitch):</span>
+                <span id="telemetry-head">0° / 0°</span>
+              </div>
+              <div class="telemetry-row">
+                <span>تخلفات انباشته:</span>
+                <span id="telemetry-violations-count" style="font-weight: 700; color: var(--navy);">۰ مورد</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitExamAnswers()" style="width: 100%; margin-top: 20px;">
+              پایان آزمون و ارسال پاسخنامه
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 5: INSTANT EXAM RESULT MODAL          -->
+    <!-- ========================================== -->
+    <div id="modal-result" class="modal-overlay" style="display: none;">
+      <div class="modal-card" style="text-align: center;">
+        <div style="font-size: 48px; margin-bottom: 12px;" id="result-icon">🎉</div>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--navy);" id="result-title">کارنامه نهایی آزمون</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 6px;" id="result-subtitle">نمره شما بلافاصله با تصحیح خودکار محاسبه گردید.</p>
+
+        <div style="background: var(--bg-main); border-radius: var(--radius-md); padding: 20px; margin: 24px 0;">
+          <div style="font-size: 2.4rem; font-weight: 800; color: var(--primary);" id="result-score-number">16.0 / 20</div>
+          <div style="margin-top: 8px; font-weight: 600;" id="result-pass-status">وضعیت: قبولی</div>
+          <div style="margin-top: 6px; font-size: 0.88rem; color: var(--text-muted);" id="result-risk-status">شاخص خطر تقلب: بسیار کم (LOW)</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="closeResultModalAndReturn()" style="width: 100%;">
+          بازگشت به پرتال دانشجو
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 6: PROFESSOR PORTAL                   -->
+    <!-- ========================================== -->
+    <div id="view-professor" style="display: none;">
+      <div class="portal-shell">
+        <aside class="portal-sidebar" id="prof-sidebar">
+          <div class="sidebar-user-card">
+            <div class="sidebar-identity-row">
+              <div class="user-avatar-circle" id="prof-avatar" style="background: linear-gradient(135deg, #0d9488, #0f766e);">ا</div>
+              <div>
+                <div class="sidebar-user-name" id="prof-sidebar-name">نام استاد</div>
+                <span class="role-badge role-PROFESSOR" style="margin-top: 3px;">پرتال استاد</span>
+              </div>
+            </div>
+            <div class="sidebar-user-meta">
+              <div>کد استادی: <strong id="prof-sidebar-code">--</strong></div>
+              <div>مرتبه: <strong id="prof-sidebar-rank">--</strong></div>
+              <div>بخش: <strong id="prof-sidebar-dept">--</strong></div>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <button type="button" class="sidebar-nav-btn active" id="btn-tab-prof-exams" onclick="showProfExamsTab()">
+              <span>📋 آزمون‌های من</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="btn-tab-prof-builder" onclick="showProfBuilderTab()">
+              <span>➕ طراحی آزمون جدید</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="btn-tab-prof-courses" onclick="showProfCoursesTab()">
+              <span>📚 مدیریت دروس من</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="btn-tab-prof-all-live" onclick="openAllLiveProctorWall()">
+              <span>📡 پایش همزمان (N دانشجو)</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="btn-tab-prof-profile" onclick="showProfProfileTab()">
+              <span>👤 پروفایل استاد و رمز عبور</span>
+            </button>
+          </nav>
+        </aside>
+
+        <div class="portal-content">
+          <!-- Prof Tab 1: My Exams -->
+          <div id="prof-tab-exams" class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">فهرست آزمون‌های تعریف‌شده شما</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">مدیریت آزمون‌ها، پایش زنده جلسات و بررسی شواهد تخلف دانشجویان</p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="showProfBuilderTab()">+ طراحی آزمون جدید</button>
+            </div>
+            <div id="prof-exams-list" class="grid-2">
+              <!-- Dynamically loaded -->
+            </div>
+          </div>
+
+          <!-- Prof Tab 2: Exam Studio Builder -->
+          <div id="prof-tab-builder" class="card" style="display: none; padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+              <div>
+                <h3 class="card-title" style="margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                  <span>✏️ استودیوی طراحی و تدوین آزمون</span>
+                  <span class="badge" style="background: #e0e7ff; color: #4338ca; font-size: 0.8rem;">طراحی اختصاصی استاد</span>
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">انتخاب درس، طراحی سوالات چندگزینه‌ای و تنظیم مؤلفه‌های نظارت هوشمند</p>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-secondary" onclick="showProfExamsTab()">انصراف و بازگشت</button>
+                <button type="button" class="btn btn-primary" onclick="submitExamBuilder()">🚀 انتشار رسمی آزمون</button>
+              </div>
+            </div>
+
+            <form id="form-exam-builder" onsubmit="event.preventDefault(); submitExamBuilder();">
+              <div class="exam-builder-layout">
+                <div class="builder-sidebar">
+                  <div class="card" style="background: var(--bg-main); border: 1px solid var(--border); padding: 18px; margin-bottom: 16px;">
+                    <h4 style="font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 14px;">⚙️ مشخصات و تنظیمات آزمون</h4>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                      <label class="form-label">درس مربوطه:</label>
+                      <select id="builder-exam-course" class="form-control" required></select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                      <label class="form-label">عنوان آزمون:</label>
+                      <input type="text" id="builder-exam-title" class="form-control" placeholder="مثال: کوئیز بالینی ترومای اکلوژن" required>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 12px;">
+                      <label class="form-label">توضیحات و راهنمای دانشجویان:</label>
+                      <textarea id="builder-exam-desc" class="form-control" rows="3" placeholder="توضیحات آزمون، منبع امتحانی و نکات پاسخگویی..."></textarea>
+                    </div>
+
+                    <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
+                      <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">مدت (دقیقه):</label>
+                        <input type="number" id="builder-exam-duration" class="form-control" value="25" min="1" max="180" required>
+                      </div>
+                      <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">حد نصاب قبولی:</label>
+                        <input type="number" id="builder-exam-pass" class="form-control" value="10" min="1" max="20" step="0.5" required>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card" style="background: #f8fafc; border: 1px solid var(--border); padding: 16px; margin-bottom: 16px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 10px;">📊 وضعیت بارم‌بندی و سوالات</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                      <span style="font-size: 0.85rem; color: var(--text-muted);">تعداد سوالات:</span>
+                      <strong id="builder-questions-count" style="font-size: 1.1rem; color: var(--navy);">۰</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                      <span style="font-size: 0.85rem; color: var(--text-muted);">مجموع نمرات:</span>
+                      <strong id="builder-total-points" style="font-size: 1.15rem; color: var(--primary);">۰ / ۲۰</strong>
+                    </div>
+                    <div id="builder-points-alert" class="alert-box" style="padding: 8px 12px; font-size: 0.8rem; border-radius: 6px; display: none;"></div>
+                  </div>
+
+                  <div class="card" style="background: #f8fafc; border: 1px solid var(--border); padding: 16px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 12px;">🔒 سیاست‌های پایش هوشمند تقلب</h4>
+
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; font-size: 0.85rem;">
+                      <input type="checkbox" id="builder-proctor-ai" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                      <span>فعال‌سازی هوش مصنوعی وبکم (MediaPipe)</span>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; font-size: 0.85rem;">
+                      <input type="checkbox" id="builder-shuffle" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                      <span>جابجایی تصادفی گزینه‌ها (Shuffle)</span>
+                    </label>
+
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.85rem;">
+                      <input type="checkbox" id="builder-fullscreen" checked style="accent-color: var(--primary); width: 16px; height: 16px;">
+                      <span>الزام حالت تمام‌صفحه و ثبت خروج از تب</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="builder-main">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--navy); margin: 0;">بانک سوالات این آزمون</h4>
+                    <button type="button" class="btn btn-secondary" onclick="addNewQuestionCard()">➕ افزودن سوال جدید</button>
+                  </div>
+
+                  <div id="builder-questions-container"></div>
+
+                  <div style="text-align: center; margin-top: 16px;">
+                    <button type="button" class="btn btn-secondary" onclick="addNewQuestionCard()" style="width: 100%; border: 2px dashed #cbd5e1; background: #f8fafc; padding: 14px; color: var(--primary); font-weight: 700;">
+                      ➕ افزودن سوال بعدی به آزمون
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Prof Tab 3: Courses Management -->
+          <div id="prof-tab-courses" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تعریف درس جدید</h3>
+                </div>
+                <form id="prof-course-form" onsubmit="handleCreateCourse(event, 'prof')">
+                  <div class="form-group">
+                    <label class="form-label">عنوان درس:</label>
+                    <input type="text" id="prof-course-title" class="form-control" placeholder="مثال: پریودانتیکس نظری ۲" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">کد درس:</label>
+                    <input type="text" id="prof-course-code" class="form-control" placeholder="مثال: PERIO-402" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">بخش آموزشی:</label>
+                    <input type="text" id="prof-course-dept" class="form-control" value="بخش پریودانتیکس" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ثبت درس جدید</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">فهرست دروس بخش</h3>
+                </div>
+                <div id="prof-courses-list" style="display: flex; flex-direction: column; gap: 10px;">
+                  <!-- Dynamically loaded -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prof Tab 4: Live Proctor Wall -->
+          <div id="prof-tab-live-wall" class="card" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="live-wall-title">دیوار نظارت زنده (Live Proctor Wall)</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">پایش همزمان و بلادرنگ وضعیت N دانشجو همراه با ثبت کامل در دیتابیس</p>
+              </div>
+              <button class="btn btn-secondary" onclick="returnFromLiveWall()">بازگشت</button>
+            </div>
+
+            <div id="live-wall-controls" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <span class="status-pill" style="background: #e2e8f0; color: #0f172a;">👥 کل جلسات: <strong id="lw-count-total">0</strong></span>
+                <span class="status-pill status-pill-active">🟢 عادی: <strong id="lw-count-safe">0</strong></span>
+                <span class="status-pill status-pill-pending">⚠️ هشدار: <strong id="lw-count-warning">0</strong></span>
+                <span class="status-pill status-pill-inactive">🚨 تخلف فعال: <strong id="lw-count-violation">0</strong></span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <button type="button" class="btn btn-secondary" id="lw-sound-toggle" onclick="toggleSupervisorSound()" style="padding: 4px 10px; font-size: 0.8rem;">🔊 صدای بوق: فعال</button>
+                <button type="button" class="btn btn-primary" id="lw-filter-all" onclick="setLiveWallFilter('ALL')" style="padding: 4px 10px; font-size: 0.8rem;">همه</button>
+                <button type="button" class="btn btn-secondary" id="lw-filter-violation" onclick="setLiveWallFilter('VIOLATIONS')" style="padding: 4px 10px; font-size: 0.8rem; color: var(--danger);">🚨 متخلفین/هشدار</button>
+                <button type="button" class="btn btn-secondary" id="lw-filter-active" onclick="setLiveWallFilter('ACTIVE')" style="padding: 4px 10px; font-size: 0.8rem;">🟢 در حال آزمون</button>
+                <input type="text" id="lw-search-input" class="form-control" placeholder="جستجو نام یا کد ملی..." oninput="renderLiveWallGrid()" style="width: 180px; padding: 4px 10px; font-size: 0.82rem;">
+              </div>
+            </div>
+
+            <div id="live-wall-alerts" style="display: none; background: #fff1f2; border: 1px solid #fecdd3; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; max-height: 150px; overflow-y: auto;">
+              <div style="font-weight: 700; color: #be123c; font-size: 0.85rem; margin-bottom: 6px;">🚨 گزارش لحظه‌ای تخلفات:</div>
+              <div id="live-wall-alerts-list" style="font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px;"></div>
+            </div>
+
+            <div id="live-wall-grid" class="proctor-wall-grid"></div>
+          </div>
+
+          <!-- Prof Tab 5: Results & Evidence -->
+          <div id="prof-tab-results" class="card" style="display: none;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="results-exam-title">کارنامه و سوابق نظارت دانشجویان</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">تحلیل نمرات، شاخص ریسک تقلب و شواهد تصویری ثبت‌شده</p>
+              </div>
+              <button class="btn btn-secondary" onclick="showProfExamsTab()">بازگشت</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>دانشجو</th>
+                    <th>کد ملی / دانشجویی</th>
+                    <th>نمره مکتسبه</th>
+                    <th>تعداد تخلفات</th>
+                    <th>زمان انحراف (ثانیه)</th>
+                    <th>ریسک تقلب</th>
+                    <th>شواهد تصویری</th>
+                  </tr>
+                </thead>
+                <tbody id="prof-results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Prof Tab 6: Personal Profile -->
+          <div id="prof-tab-profile" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">مشخصات فردی عضو هیئت علمی</h3>
+                </div>
+                <form id="prof-profile-form" onsubmit="handleProfileSave(event, 'prof')">
+                  <div class="form-group">
+                    <label class="form-label">نام و نام خانوادگی:</label>
+                    <input type="text" id="prof-prof-fullname" class="form-control" required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد ملی:</label>
+                      <input type="text" id="prof-prof-nid" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">کد استادی:</label>
+                      <input type="text" id="prof-prof-code" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">ایمیل دانشگاهی:</label>
+                    <input type="email" id="prof-prof-email" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">شماره تماس:</label>
+                    <input type="text" id="prof-prof-phone" class="form-control">
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">بخش آموزشی:</label>
+                      <input type="text" id="prof-prof-dept" class="form-control">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">مرتبه علمی:</label>
+                      <input type="text" id="prof-prof-rank" class="form-control">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ذخیره تغییرات پروفایل</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تغییر رمز عبور استاد</h3>
+                </div>
+                <form id="prof-password-form" onsubmit="handleChangePassword(event, 'prof')">
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور فعلی:</label>
+                    <input type="password" id="prof-pass-current" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور جدید (حداقل ۶ کاراکتر):</label>
+                    <input type="password" id="prof-pass-new" class="form-control" minlength="6" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">تکرار رمز عبور جدید:</label>
+                    <input type="password" id="prof-pass-confirm" class="form-control" minlength="6" required>
+                  </div>
+                  <button type="submit" class="btn btn-secondary" style="width: 100%;">به‌روزرسانی رمز عبور</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 7: ADMIN PORTAL                       -->
+    <!-- ========================================== -->
+    <div id="view-admin" style="display: none;">
+      <div class="portal-shell">
+        <aside class="portal-sidebar">
+          <div class="sidebar-user-card">
+            <div class="sidebar-identity-row">
+              <div class="user-avatar-circle" id="admin-avatar" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">م</div>
+              <div>
+                <div class="sidebar-user-name" id="admin-sidebar-name">مدیر سامانه</div>
+                <span class="role-badge role-ADMIN" style="margin-top: 3px;">پرتال مدیریت</span>
+              </div>
+            </div>
+            <div class="sidebar-user-meta">
+              <div>کد پرسنلی: <strong id="admin-sidebar-code">--</strong></div>
+              <div>بخش: <strong id="admin-sidebar-dept">--</strong></div>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav">
+            <button type="button" class="sidebar-nav-btn active" id="admin-nav-overview" onclick="showAdminTab('overview')">
+              <span>📊 داشبورد و آمار کلی</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="admin-nav-professors" onclick="showAdminTab('professors')">
+              <span>👨‍🏫 مدیریت اساتید</span>
+              <span class="nav-count-pill" id="admin-pending-badge" style="display: none;">0</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="admin-nav-students" onclick="showAdminTab('students')">
+              <span>👩‍🎓 مدیریت دانشجویان</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="admin-nav-academics" onclick="showAdminTab('academics')">
+              <span>📚 دروس و آزمون‌های سامانه</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="admin-nav-live" onclick="openAllLiveProctorWall()">
+              <span>📡 پایش زنده کل سامانه</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="admin-nav-profile" onclick="showAdminTab('profile')">
+              <span>👤 پروفایل مدیر و رمز عبور</span>
+            </button>
+          </nav>
+        </aside>
+
+        <div class="portal-content">
+          <!-- Admin Tab 1: Overview -->
+          <div id="admin-tab-overview">
+            <div id="admin-pending-alert" class="card" style="display: none; background: #fffbeb; border-color: #fde68a; padding: 14px 18px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <span style="color: #92400e; font-weight: 700;" id="admin-pending-alert-text">درخواست عضویت استاد در انتظار تأیید است.</span>
+                <button type="button" class="btn btn-primary" onclick="showAdminTab('professors')" style="padding: 6px 12px; font-size: 0.82rem;">بررسی و تأیید اساتید</button>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom: 20px;">
+              <div class="stat-box">
+                <div class="stat-icon" style="background: #e0e7ff; color: #4338ca;">👨‍🏫</div>
+                <div>
+                  <div class="stat-num" id="admin-stat-prof">۰</div>
+                  <div class="stat-label">اساتید بخش</div>
+                </div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon" style="background: #e0f2fe; color: #0369a1;">👩‍🎓</div>
+                <div>
+                  <div class="stat-num" id="admin-stat-students">۰</div>
+                  <div class="stat-label">دانشجویان ثبت‌نامی</div>
+                </div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon" style="background: #f0fdfa; color: #0f766e;">📚</div>
+                <div>
+                  <div class="stat-num" id="admin-stat-courses">۰</div>
+                  <div class="stat-label">دروس تعریف‌شده</div>
+                </div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-icon" style="background: #dcfce7; color: #15803d;">📝</div>
+                <div>
+                  <div class="stat-num" id="admin-stat-exams">۰</div>
+                  <div class="stat-label">آزمون‌ها</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 20px;">
+              <div class="stat-box">
+                <div class="stat-icon" style="background: #ffe4e6; color: #be123c;">🚨</div>
+                <div>
+                  <div class="stat-num" id="admin-stat-violations">۰</div>
+                  <div class="stat-label">کل تخلفات ثبت‌شده هوش مصنوعی</div>
+                </div>
+              </div>
+              <div class="stat-box" style="justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 800; color: var(--navy);">مرکز پایش لحظه‌ای کل دانشگاه</div>
+                  <div class="stat-label">مشاهده همزمان وضعیت N دانشجوی در حال آزمون</div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="openAllLiveProctorWall()">📡 ورود به Live Wall</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">آخرین کاربران ثبت‌شده در سامانه</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>نام و نام خانوادگی</th>
+                      <th>نقش</th>
+                      <th>شناسه / کد ملی</th>
+                      <th>ایمیل</th>
+                      <th>وضعیت</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-overview-recent-users"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 2: Professors Management -->
+          <div id="admin-tab-professors" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تعریف استاد جدید</h3>
+                </div>
+                <form id="admin-create-prof-form" onsubmit="handleAdminCreateRoleUser(event, 'PROFESSOR')">
+                  <div class="form-group">
+                    <label class="form-label">نام و نام خانوادگی:</label>
+                    <input type="text" id="admin-prof-name" class="form-control" placeholder="دکتر..." required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد ملی:</label>
+                      <input type="text" id="admin-prof-nid" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">کد استادی:</label>
+                      <input type="text" id="admin-prof-code" class="form-control" placeholder="مثال: PRF-1002" required>
+                    </div>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">ایمیل دانشگاهی:</label>
+                      <input type="email" id="admin-prof-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">تلفن تماس:</label>
+                      <input type="text" id="admin-prof-phone" class="form-control" placeholder="0912...">
+                    </div>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">بخش آموزشی:</label>
+                      <input type="text" id="admin-prof-dept" class="form-control" value="بخش پریودانتیکس" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">مرتبه علمی:</label>
+                      <input type="text" id="admin-prof-rank" class="form-control" value="استادیار">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور اولیه:</label>
+                    <input type="text" id="admin-prof-pass" class="form-control" required minlength="6">
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ثبت و فعال‌سازی استاد</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">فهرست اساتید و درخواست‌ها</h3>
+                  <input type="text" id="admin-prof-search" class="form-control" placeholder="جستجو استاد..." oninput="renderAdminRoleTables()" style="width: 180px; padding: 5px 10px; font-size: 0.82rem;">
+                </div>
+                <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+                  <table class="custom-table">
+                    <thead>
+                      <tr>
+                        <th>استاد</th>
+                        <th>کد استادی / ملی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-professors-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 3: Students Management -->
+          <div id="admin-tab-students" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تعریف دانشجوی جدید</h3>
+                </div>
+                <form id="admin-create-stu-form" onsubmit="handleAdminCreateRoleUser(event, 'STUDENT')">
+                  <div class="form-group">
+                    <label class="form-label">نام و نام خانوادگی:</label>
+                    <input type="text" id="admin-stu-name" class="form-control" placeholder="نام کامل دانشجو" required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد ملی:</label>
+                      <input type="text" id="admin-stu-nid" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">شماره دانشجویی:</label>
+                      <input type="text" id="admin-stu-code" class="form-control" placeholder="مثال: 402..." required>
+                    </div>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">ایمیل:</label>
+                      <input type="email" id="admin-stu-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">تلفن تماس:</label>
+                      <input type="text" id="admin-stu-phone" class="form-control" placeholder="0912...">
+                    </div>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">بخش:</label>
+                      <input type="text" id="admin-stu-dept" class="form-control" value="پریودانتیکس" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">مقطع / ورودی:</label>
+                      <input type="text" id="admin-stu-rank" class="form-control" value="دکتری حرفه‌ای دندانپزشکی">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور اولیه:</label>
+                    <input type="text" id="admin-stu-pass" class="form-control" required minlength="6">
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ثبت و فعال‌سازی دانشجو</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">فهرست دانشجویان</h3>
+                  <input type="text" id="admin-stu-search" class="form-control" placeholder="جستجو دانشجو..." oninput="renderAdminRoleTables()" style="width: 180px; padding: 5px 10px; font-size: 0.82rem;">
+                </div>
+                <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+                  <table class="custom-table">
+                    <thead>
+                      <tr>
+                        <th>دانشجو</th>
+                        <th>شماره دانشجویی / ملی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-students-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 4: Courses & All Exams -->
+          <div id="admin-tab-academics" style="display: none;">
+            <div class="grid-2" style="margin-bottom: 20px;">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تعریف و انتساب درس جدید</h3>
+                </div>
+                <form id="admin-create-course-form" onsubmit="handleCreateCourse(event, 'admin')">
+                  <div class="form-group">
+                    <label class="form-label">عنوان درس:</label>
+                    <input type="text" id="admin-course-title" class="form-control" required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد درس:</label>
+                      <input type="text" id="admin-course-code" class="form-control" placeholder="PERIO-405" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">بخش:</label>
+                      <input type="text" id="admin-course-dept" class="form-control" value="بخش پریودانتیکس" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">استاد مسئول درس:</label>
+                    <select id="admin-course-prof" class="form-control" required></select>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ثبت درس و انتساب به استاد</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">دروس تعریف‌شده دانشکده</h3>
+                </div>
+                <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                  <table class="custom-table">
+                    <thead>
+                      <tr>
+                        <th>عنوان درس</th>
+                        <th>کد</th>
+                        <th>استاد</th>
+                        <th>آزمون‌ها</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-courses-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">آزمون‌های کل سامانه</h3>
+              </div>
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>عنوان آزمون</th>
+                      <th>درس</th>
+                      <th>استاد طراح</th>
+                      <th>سوال / مدت</th>
+                      <th>شرکت‌کنندگان</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-all-exams-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab 5: Admin Personal Profile -->
+          <div id="admin-tab-profile" style="display: none;">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">مشخصات فردی مدیر سامانه</h3>
+                </div>
+                <form id="admin-profile-form" onsubmit="handleProfileSave(event, 'admin')">
+                  <div class="form-group">
+                    <label class="form-label">نام و نام خانوادگی:</label>
+                    <input type="text" id="admin-prof-fullname" class="form-control" required>
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">کد ملی:</label>
+                      <input type="text" id="admin-prof-nid" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">کد پرسنلی:</label>
+                      <input type="text" id="admin-prof-empcode" class="form-control" disabled style="background: #f1f5f9;">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">ایمیل:</label>
+                    <input type="email" id="admin-prof-email" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">شماره تماس:</label>
+                    <input type="text" id="admin-prof-phone" class="form-control">
+                  </div>
+                  <div class="grid-2" style="gap: 10px;">
+                    <div class="form-group">
+                      <label class="form-label">واحد:</label>
+                      <input type="text" id="admin-prof-dept" class="form-control">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">سمت سازمانی:</label>
+                      <input type="text" id="admin-prof-rank" class="form-control">
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">ذخیره تغییرات پروفایل</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">تغییر رمز عبور مدیر</h3>
+                </div>
+                <form id="admin-password-form" onsubmit="handleChangePassword(event, 'admin')">
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور فعلی:</label>
+                    <input type="password" id="admin-pass-current" class="form-control" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">رمز عبور جدید (حداقل ۶ کاراکتر):</label>
+                    <input type="password" id="admin-pass-new" class="form-control" minlength="6" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">تکرار رمز عبور جدید:</label>
+                    <input type="password" id="admin-pass-confirm" class="form-control" minlength="6" required>
+                  </div>
+                  <button type="submit" class="btn btn-secondary" style="width: 100%;">به‌روزرسانی رمز عبور</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VIEW 9: EVIDENCE SNAPSHOT MODAL            -->
+    <!-- ========================================== -->
+    <div id="modal-evidence" class="modal-overlay" style="display: none;">
+      <div class="modal-card" style="max-width: 880px; max-height: 85vh; overflow-y: auto;">
+        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-weight: 800; color: var(--navy); margin-bottom: 4px;">📸 مستندات و شواهد تصویری هوش مصنوعی</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">شواهد ضبط‌شده همراه با واترمارک رسمی زاویه انحراف، متادیتا و تایم‌استمپ</p>
+          </div>
+          <button class="btn btn-secondary" onclick="closeEvidenceModal()" style="padding: 4px 10px; font-size: 0.85rem;">✕ بستن</button>
+        </div>
+        <div id="evidence-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px;"></div>
+        <div style="text-align: left;">
+          <button class="btn btn-secondary" onclick="closeEvidenceModal()">بازگشت</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Application Logic -->
+  <script src="/js/proctor-ai.js?v=20261204_3"></script>
+  <script src="/js/app.js?v=20261204_3"></script>
+</body>
+</html>
