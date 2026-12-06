@@ -1,125 +1,113 @@
-# Anti-Cheating System v10.0 - Professional Edition
+# WATCHX: AI Exam Proctoring
 
-A professional computer vision-based exam monitoring application that detects cheating behaviors in real-time using advanced AI and machine learning techniques.
+![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-computer%20vision-5C3EE8?logo=opencv&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-web%20platform-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+
+WATCHX monitors online exams with computer vision. It detects suspicious behavior in real time (head turning, looking away from the screen, mouth movement) and gives institutions a clear record of each session.
+
+It comes in two parts:
+
+- **Desktop app** (`main.py`): a real-time proctoring dashboard built with CustomTkinter.
+- **Web platform** (`run_web.py`): a FastAPI system with separate panels for students, professors and administrators, and a client-side AI proctor that runs in the browser.
+
+<!-- TODO: add a short demo GIF and a screenshot, then uncomment:
+![Dashboard](docs/dashboard.png)
+![Demo](docs/demo.gif)
+-->
+
+## How detection works
+
+```mermaid
+flowchart LR
+    A[Webcam frame] --> B[MediaPipe Face Mesh<br/>facial landmarks]
+    B --> C[Head pose<br/>solvePnP: yaw, pitch]
+    B --> D[Mouth opening<br/>lip distance / eye width]
+    B --> E[Gaze<br/>iris vs. eye corners]
+    C --> F[Threshold logic<br/>2 s grace period]
+    D --> F
+    E --> F
+    F --> G[Audio alert]
+    F --> H[Event log + statistics]
+    H --> I[Exportable report]
+```
 
 ## Features
 
-### Real-Time Detection
-- **Head Position Tracking**: Monitors head yaw and pitch to detect turning away from the screen
-- **Mouth Opening Detection**: Identifies speaking or mouthing answers
-- **Gaze Tracking**: Tracks eye movement to detect looking away from the exam area
-- **Multi-Violation Monitoring**: Simultaneously tracks multiple cheating indicators
+- **Head position tracking:** yaw and pitch to detect turning away from the screen.
+- **Mouth opening detection:** flags speaking or mouthing answers.
+- **Gaze tracking:** iris position relative to the eye corners.
+- **Calibration:** personalizes the baseline for each user.
+- **Grace period:** a violation must persist for 2 seconds before an alarm triggers.
+- **Reporting:** live dashboard, timestamped event log and text report export.
+- **Web platform:** role-based panels (student, professor, administrator), WebSockets, PostgreSQL storage, Docker deployment with Nginx and HTTPS.
 
-### Professional UI
-- Modern, dark-themed interface using CustomTkinter
-- Real-time dashboard with live statistics
-- Configurable thresholds and settings
-- Comprehensive event logging
-- Progress bars for violation build-up
-- Exportable reports in text format
+## Tech stack
 
-### Advanced Features
-- **Calibration System**: Personalizes detection for individual users
-- **Violation Timing**: 2-second grace period before triggering alarms
-- **Audio Alerts**: Sound notifications for detected violations
-- **Session Management**: Reset functionality for new exam sessions
-- **Comprehensive Reporting**: Detailed statistics and event logs
+| Area | Tools |
+| --- | --- |
+| Vision | Python, OpenCV, MediaPipe, NumPy |
+| Desktop UI | CustomTkinter, Pillow |
+| Web backend | FastAPI, Uvicorn, WebSockets, PostgreSQL (psycopg) |
+| Deployment | Docker, Docker Compose, Nginx |
+| Testing | pytest |
 
-## Installation
+## Quick start
 
-### Prerequisites
-- Python 3.8 or higher
-- Webcam/camera device
-- Speakers for audio alerts
+### Desktop app
 
-### Setup
-1. Clone or download the project files
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Ensure `beep.mp3` sound file is in the same directory
-4. Run the application:
-   ```bash
-   python main.py
-   ```
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-## Usage
+Needs Python 3.8+, a webcam and speakers. Click **Calibrate**, look straight at the camera for a few seconds, and monitoring starts automatically.
 
-### Getting Started
-1. Launch the application
-2. Click "Calibrate" and look straight at the camera for a few seconds
-3. Click "Calibrate (Done!)" when calibration completes
-4. The system will begin monitoring automatically
+### Web platform
 
-### Controls
-- **Pause/Resume Monitoring**: Temporarily stop/start detection
-- **Calibrate**: Reset baseline measurements for current user
-- **Settings**: Adjust detection thresholds and parameters
-- **Reset Session**: Clear all statistics and start fresh
-- **Export Report**: Save session data to a text file
+```bash
+pip install -r requirements-web.txt
+python run_web.py
+```
 
-### Understanding the Dashboard
-- **Yaw/Pitch**: Head rotation angles (net values after calibration)
-- **Mouth Delta**: Mouth opening measurement
-- **Gaze Delta**: Eye position deviation
-- **Progress Bars**: Build-up to alarm triggers (2-second delay)
-- **Real-Time Score**: Live violation statistics
-- **Event Log**: Timestamped detection events
+For a production setup with Docker and HTTPS, see [`DEPLOY.md`](DEPLOY.md) (Persian). The user guide for students, professors and administrators is in [`SITE_GUIDE.md`](SITE_GUIDE.md) (Persian).
 
 ## Configuration
 
-Modify `config.py` to adjust:
-- Detection thresholds (YAW_THRESHOLD, MOUTH_RATIO_DELTA_THRESHOLD, etc.)
-- Alarm settings (duration, sound file)
-- MediaPipe parameters
-- GUI appearance
+Edit `config.py` to tune detection thresholds (for example `YAW_THRESHOLD`, `MOUTH_RATIO_DELTA_THRESHOLD`), alarm settings, MediaPipe parameters and the UI.
 
-## Architecture
+## Project structure
 
-### Modular Design
-- **config.py**: Centralized configuration management
-- **detector.py**: Face detection and analysis logic
-- **gui.py**: User interface components
-- **logger.py**: Logging and event management
-- **main.py**: Application entry point
+```
+config.py      thresholds and settings
+detector.py    face detection and violation logic
+gui.py         desktop interface
+logger.py      event logging
+main.py        desktop entry point
+run_web.py     web platform entry point
+web/           backend and frontend of the web platform
+deploy/        Nginx configuration
+```
 
-### Key Classes
-- **FaceDetector**: Handles MediaPipe processing and violation detection
-- **AntiCheatingGUI**: Manages the graphical interface and user interactions
+## Tests
 
-## Testing
-
-Run unit tests:
 ```bash
 python -m pytest test_detector.py -v
 ```
 
-## Technical Details
+## Responsible use
 
-### Computer Vision Pipeline
-1. **Face Detection**: MediaPipe Face Mesh for landmark extraction
-2. **Pose Estimation**: solvePnP for 3D head pose calculation
-3. **Feature Analysis**: Mouth ratio and iris position calculations
-4. **Violation Logic**: Threshold-based detection with timing delays
-5. **Statistics Tracking**: Real-time accumulation of violation metrics
-
-### Detection Algorithms
-- **Head Pose**: Uses facial landmarks to estimate 3D orientation
-- **Mouth Opening**: Ratio of lip distance to eye width
-- **Gaze Tracking**: Iris position relative to eye corners
+Automated detection can produce false positives, so use it to support a human reviewer, not to decide outcomes on its own. Tell test-takers what is monitored and make sure you comply with local privacy laws and regulations.
 
 ## License
 
-This project is for educational and professional monitoring purposes. Ensure compliance with local privacy laws and regulations.
+This project is for educational and professional monitoring purposes.
 
-## Version History
+## Version history
 
-- **v10.0**: Complete professional refactor with modular architecture
-- Added gaze tracking, settings dialog, session management
-- Improved UI/UX and error handling
-- Comprehensive testing and documentation
+- **v10.0:** professional refactor with a modular architecture, gaze tracking, settings dialog, session management and tests.
 
-## Support
+## Author
 
-For issues or questions, please check the event log for detailed error messages and ensure all dependencies are properly installed.
+Iliya, Computer Engineering student. GitHub: [iliyacodivooo](https://github.com/iliyacodivooo) · Telegram: [@iliya_sarkani](https://t.me/iliya_sarkani)
